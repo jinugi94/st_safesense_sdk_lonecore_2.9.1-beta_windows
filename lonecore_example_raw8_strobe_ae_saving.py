@@ -3,6 +3,7 @@ This example shows how to capture a defined number of RAW8 frames and save them 
 The strobe is triggered on GPIO1, and the auto exposure is set to target 27% of the pixels at saturation.
 Press ESC to exit the stream.
 '''
+
 # jushin test
 
 from lonecore import *
