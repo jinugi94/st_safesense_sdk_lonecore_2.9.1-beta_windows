@@ -5,6 +5,8 @@ from lonecore import *
 
 bits_per_pixel = BITS_10
 
+# jushin test
+
 # Init the board
 sensor_dll = SensorDll(LIB_PATH, decode_frame)
 sensor_dll.init_board()
