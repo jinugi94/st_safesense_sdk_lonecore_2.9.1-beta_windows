@@ -9,6 +9,7 @@ bits_per_pixel = BITS_10
 sensor_dll = SensorDll(LIB_PATH, decode_frame)
 sensor_dll.init_board()
 
+
 # Sensor configuration
 sensor_dll.Write8(LONECORE_REG_STREAM_STATICS_GPIO_0_CONFIG, 0x00)
 sensor_dll.Write8(LONECORE_REG_STREAM_STATICS_GPIO_1_CONFIG, 0x02)
