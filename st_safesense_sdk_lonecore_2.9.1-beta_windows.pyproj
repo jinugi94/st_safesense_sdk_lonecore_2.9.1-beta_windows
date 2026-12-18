@@ -1,0 +1,54 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" DefaultTargets="Build">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{6149f395-3cd4-48ef-ac58-37e0c4e2d53d}</ProjectGuid>
+    <ProjectHome />
+    <StartupFile>stk_eye_tracking.py</StartupFile>
+    <SearchPath />
+    <WorkingDirectory>.</WorkingDirectory>
+    <OutputPath>.</OutputPath>
+    <ProjectTypeGuids>{888888a0-9f3d-457c-b088-3a5042f75d52}</ProjectTypeGuids>
+    <LaunchProvider>Standard Python launcher</LaunchProvider>
+    <InterpreterId>Global|PythonCore|3.10</InterpreterId>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'" />
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'" />
+  <PropertyGroup>
+    <VisualStudioVersion Condition=" '$(VisualStudioVersion)' == '' ">10.0</VisualStudioVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="requirements.txt" />
+    <Content Include="st_python_wrapper\st_logo_icon.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="lonecore\lonecore_constants.py" />
+    <Compile Include="lonecore\lonecore_frame_decoding.py" />
+    <Compile Include="lonecore\__init__.py" />
+    <Compile Include="lonecore_example_raw10_ctx_switching.py" />
+    <Compile Include="lonecore_example_raw10_streaming.py" />
+    <Compile Include="lonecore_example_raw10_strobe_ae_saving.py" />
+    <Compile Include="lonecore_example_raw10_strobe_ae_streaming.py" />
+    <Compile Include="lonecore_example_raw10_strobe_ae_thread_streaming.py" />
+    <Compile Include="lonecore_example_raw10_strobe_streaming.py" />
+    <Compile Include="lonecore_example_raw8_streaming.py" />
+    <Compile Include="lonecore_example_raw8_strobe_ae_saving.py" />
+    <Compile Include="lonecore_example_raw8_strobe_ae_streaming.py" />
+    <Compile Include="stk_eye_tracking.py" />
+    <Compile Include="st_python_wrapper\image_metadata_saving.py" />
+    <Compile Include="st_python_wrapper\smart_imshow_pygame.py" />
+    <Compile Include="st_python_wrapper\st_image_sensor_python_wrapper.py" />
+    <Compile Include="st_python_wrapper\st_image_sensor_python_wrapper_threaded.py" />
+    <Compile Include="st_python_wrapper\wrapper_threads.py" />
+    <Compile Include="st_python_wrapper\__init__.py" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="lonecore" />
+    <Folder Include="st_python_wrapper" />
+  </ItemGroup>
+  <ItemGroup>
+    <InterpreterReference Include="Global|PythonCore|3.10" />
+  </ItemGroup>
+  <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)\Python Tools\Microsoft.PythonTools.targets" />
+</Project>

@@ -1,0 +1,64 @@
+// -----------------------------------------------------------------
+// DESCRIPTION
+//
+// This script executes the full boot sequence for 
+// VD56GA sample sensors 
+// and FW patch writing and loading.
+// Certificate and FW patch are loaded from binary files.
+//
+// Initial state: SYSTEM_UP
+// Final state: SW_STDBY
+//
+// -----------------------------------------------------------------
+
+$SCRIPT_IMGPLATFORM
+
+SetAddress(0x20);
+
+// Check if DEVICE MODEL ID is correct
+WaitValue32(0x0000, 0x53364741, 800, 20); // STATUS.DEVICE_MODEL_ID = 0x53364741
+
+// Check if sensor is in SYSTEM UP state, ready to boot
+WaitValue8(0x0066, 0x01, 100, 20); // STATUS.SYSTEM_FSM = 0x1 (SYSTEM_UP)
+
+//Configure external clock @ 24 MHz
+Write32(0x0061c, 0x16e3600); //CLOCK_SETTINGS.EXT_CLOCK = 0x16e3600
+
+// Send START SENSOR command in register address 0x520
+Write8(0x0400, 0x01);  //CMD.SYSTEM_UP.COMMAND = 0x1 (START_SENSOR)
+
+// Check if sensor is in BOOT mode
+WaitValue8(0x0066, 0x02, 100, 20);  //STATUS.SYSTEM_FSM_STATE = 0x2 (BOOT)
+
+// Write Firmware patch in appropriate memory. Start address at 0x2000
+WriteBinary(0x2000, "../resources/VD56GA_FWP_1.4.bin", 32);
+
+// Load FWP
+Write8(0x401, 0x02);  //CMD.BOOT.COMMAND = 0x2 (LOAD_FWP)
+WaitValue8(0x0401, 0x00, 100, 20);
+
+// Check if the FWP revision is correct 
+WaitValue16(0x003a, 0x104, 100, 20); //STATUS.FWPATCH_REVISION = 0x104 
+
+// Upload VTP01 video timing patch ( RD_PAT,RD_SEq, GT_PAT, GT_SEQ)
+
+// Send update_vt_ram_start cmd in boot
+Write8(0x0401, 0x20); // UI.CMD.BOOT.COMMAND = 0x20 (UPDATE_VT_RAM_START)
+WaitValue8(0x0401, 0x00, 100, 20);
+
+WriteBinary(0x4760, "../resources/VTP01/VT_PATCH_GT_PAT.bin", 32);
+WriteBinary(0x4a80, "../resources/VTP01/VT_PATCH_GT_SEQ_01.bin", 32);
+WriteBinary(0x5680, "../resources/VTP01/VT_PATCH_RD_PAT.bin", 32);
+WriteBinary(0x3800, "../resources/VTP01/VT_PATCH_RD_SEQ_01.bin", 32);
+
+Write8(0x0401, 0x21); // UI.CMD.BOOT.COMMAND = 0x21 (UPDATE_VT_RAM_END)
+WaitValue8(0x0401, 0x00, 100, 20);
+
+// End boot command
+Write8(0x401, 0x40);  //CMD.BOOT.COMMAND = 0x10 (END_BOOT)
+
+// Check if boot is completed
+WaitValue8(0x0067, 0xBC, 500, 20);  //STATUS.BOOT_FSM = 0xBC (BOOT_COMPLETED)
+
+// Check if sensor is in software stand-by
+WaitValue8(0x0066, 0x03, 100, 20);  //STATUS.SYSTEM_FSM_STATE = 0x3 (SW_STDBY)

@@ -1,0 +1,73 @@
+// -----------------------------------------------------------------
+// DESCRIPTION
+//
+// Requirement: The sensor must be in SW_STBY state
+// Initial state: SW_STBY
+// Final state: STREAMING
+//
+// -----------------------------------------------------------------
+
+$SCRIPT_IMGPLATFORM
+
+SetAddress(0x20);
+
+
+// -----------------------------------------------------------------
+//                          SENSOR CHECKING                         
+// -----------------------------------------------------------------
+
+// Check if DEVICE MODEL ID is correct
+WaitValue32(0x0000, 0x53364741, 800, 20); // STATUS.DEVICE_MODEL_ID = 0x53364741
+
+// Check if sensor is in software stand-by
+WaitValue8(0x0066, 0x03, 100, 20);  //STATUS.SYSTEM_FSM_STATE = 0x3 (SW_STDBY)
+
+
+// -----------------------------------------------------------------
+//                         CONFIGURE SENSOR                         
+// -----------------------------------------------------------------
+//GPIO controls updated
+Write8(0x096d, 0x0); 	// (val=0) / UI.STREAM_STATICS.GPIO_0_CONFIG.Mode
+Write8(0x096e, 0x2); 	// (val=2) / UI.STREAM_STATICS.GPIO_1_CONFIG.Mode
+Write8(0x096f, 0x6); 	// (val=6) / UI.STREAM_STATICS.GPIO_2_CONFIG.Mode
+Write8(0x0a28, 0xf); 	// (val=1) / UI.STREAM_CTX0.GPIO_CONFIG.GPIO_ENABLE_0
+						// (val=1) / UI.STREAM_CTX0.GPIO_CONFIG.GPIO_ENABLE_1
+						// (val=1) / UI.STREAM_CTX0.GPIO_CONFIG.GPIO_ENABLE_2
+						// (val=1) / UI.STREAM_CTX0.GPIO_CONFIG.GPIO_ENABLE_3
+
+// UI configuration for usecase MODE1_DL
+Write16(0x0620, 0x352); // (val=850) / UI.CLOCK_SETTINGS.OIF_CSI_BITRATE.BIT_RATE
+Write16(0x08c6, 0x0); 	// (val=0) / UI.STREAM_STATICS.OUT_ROI_WIDTH_OFFSET_CTX0.VALUE
+Write16(0x08c8, 0x480); // (val=1152) / UI.STREAM_STATICS.OUT_ROI_WIDTH_CTX0.VALUE
+Write16(0x08ca, 0x0); 	// (val=0) / UI.STREAM_STATICS.OUT_ROI_HEIGHT_OFFSET_CTX0.VALUE
+Write16(0x08cc, 0x398); // (val=920) / UI.STREAM_STATICS.OUT_ROI_HEIGHT_CTX0.VALUE
+Write16(0x08b0, 0x510); // (val=1296) / UI.STREAM_STATICS.LINE_LENGTH.VALUE
+Write16(0x0a2a, 0x7d8); // (val=2008) / UI.STREAM_CTX0.FRAME_LENGTH
+Write16(0x097a, 0x82); 	// (val=2) / UI.STREAM_STATICS.OIF_CTRL.DATALANE_NB
+Write8(0x08b5, 0x0); 	// (val=0) / UI.STREAM_STATICS.READOUT_CTRL_CTX0.CFG
+Write8(0x08b6, 0x0a); 	// (val=10) / UI.STREAM_STATICS.FORMAT_CTRL_CTX0
+
+//disable ISL
+Write8(0x977, 0x0);		// STREAM_STATICS.ISL_ENABLE
+
+//Enable and configure AEC
+Write8(0x08dd, 0x0);	// STREAM_STATICS.EXP_MODE_CTX0 = 0x0
+Write16(0x8ec, 0x7d);	// STREAM_STATICS.EXPOSURE_USER_MAX_COARSE_INTEGRATION_LINES = 0x7d
+Write16(0xa12, 0x1b);	// STREAM_CTX0.AE_TARGET_PERCENTAGE = 0x1b
+
+// Write32(0x0e38, 0x3e8);	// DBG.EXPO_DAMPER_LOW_TEMP_INTEGRATION_TIME_MAX = 0x3e8 (1000 µsec)
+// Write32(0x0e48, 0x3e8); 	// DBG.EXPO_DAMPER_HIGH_TEMP_INTEGRATION_TIME_MAX = 0x3e8 (1000 µsec)
+						
+// -----------------------------------------------------------------
+//                         STREAMING SENSOR                         
+// -----------------------------------------------------------------
+
+// Send START_STREAMING command
+Write8(0x402, 0x01);								// CMD.SW_STBY = 0x01 (START_STREAMING)
+
+// Check acknowledgement of the command
+WaitValue8(0x0402, 0x00, 100, 20);					// CMD.SW_STBY = 0x00 (CMD_ACK)
+
+// Check if sensor is STREAMING
+WaitValue8(0x0066, 0x04, 100, 20);					// STATUS.SYSTEM_FSM_STATE = 0x4 (STREAMING)
+

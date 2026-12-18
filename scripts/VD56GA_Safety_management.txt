@@ -1,0 +1,24 @@
+// -----------------------------------------------------------------
+// DESCRIPTION
+//
+// Requirement: The sensor must be in SW_STBY state
+// This script configures the sensor to Manage safety due to known issue
+//
+// Initial state: SW_STBY
+// Final state: SW_STBY
+//
+// -----------------------------------------------------------------
+
+$SCRIPT_IMGPLATFORM
+
+SetAddress(0x20);
+
+// disable DIAGRC_ROW_COL 
+Write8(0x697, 0x81);	// DIAG_SETTINGS.DIAG_DISABLE_STREAMING_ERR = 0x81
+
+// adapt CRC 
+Write32(0x784, 0x22e40000); // DIAG_SETTINGS.CRC = 0x22e40000
+
+
+
+
